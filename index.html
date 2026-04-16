@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather Snapshot</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f4f4;
+    color: #333;
+  }
+
+  header {
+    background: #0077b6;
+    color: white;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .search {
+    display: flex;
+    gap: 10px;
+    padding: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  input, button {
+    padding: 0.5rem;
+    font-size: 1rem;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: #0077b6;
+    color: white;
+    border-radius: 4px;
+  }
+
+  button:hover {
+    background: #005f87;
+  }
+
+  #status {
+    text-align: center;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  #weather {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+  }
+
+  .card {
+    background: white;
+    padding: 1rem;
+    margin: 10px;
+    border-radius: 8px;
+    width: 300px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  @media (max-width: 600px) {
+    .search {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>
+
+</head>
+
+<body>
+
+<header>
+  <h1>Weather Snapshot</h1>
+</header>
+
+<main>
+  <section class="search">
+    <label for="city">Enter City:</label>
+    <input id="city" type="text" placeholder="e.g. London">
+    <button id="searchBtn">Search</button>
+    <button id="unitToggle">°C / °F</button>
+  </section>
+
+  <section id="status"></section>
+  <section id="weather"></section>
+</main>
+
+<script>
+const searchBtn = document.getElementById("searchBtn");
+const cityInput = document.getElementById("city");
+const weatherDiv = document.getElementById("weather");
+const statusDiv = document.getElementById("status");
+const toggleBtn = document.getElementById("unitToggle");
+
+let isCelsius = true;
+
+searchBtn.addEventListener("click", () => {
+  const city = cityInput.value.trim();
+  if (!city) return showStatus("Please enter a city.");
+  getWeather(city);
+});
+
+cityInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") searchBtn.click();
+});
+
+toggleBtn.addEventListener("click", () => {
+  isCelsius = !isCelsius;
+  if (cityInput.value) getWeather(cityInput.value);
+});
+
+function showStatus(msg) {
+  statusDiv.textContent = msg;
+}
+
+async function getWeather(city) {
+  try {
+    showStatus("Loading...");
+    weatherDiv.innerHTML = "";
+
+    
+    const geoRes = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${city}`
+    );
+    const geoData = await geoRes.json();
+
+    if (!geoData.results) {
+      showStatus("No results found.");
+      return;
+    }
+
+    const { latitude, longitude, name, country } = geoData.results[0];
+
+    const unit = isCelsius ? "celsius" : "fahrenheit";
+
+    const weatherRes = await fetch(
+  `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&temperature_unit=${unit}&timezone=auto`
+);
+
+    const weatherData = await weatherRes.json();
+
+    displayWeather(name, country, weatherData.current_weather);
+    showStatus("");
+
+  } catch (error) {
+    showStatus("Error fetching data. Please try again.");
+  }
+}
+
+function displayWeather(city, country, data) {
+  const unitSymbol = isCelsius ? "°C" : "°F";
+
+  weatherDiv.innerHTML = `
+    <div class="card">
+      <h2>${city}, ${country}</h2>
+      <p><strong>Temperature:</strong> ${data.temperature}${unitSymbol}</p>
+      <p><strong>Wind Speed:</strong> ${data.windspeed} km/h</p>
+      <p><strong>Time:</strong> ${data.time}</p>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
