@@ -1,4 +1,3 @@
-# weather-project-
 # Weather Snapshot
 
 Weather Snapshot is a simple web application designed to provide users with quick and accessible weather information for any city. The project is built using basic web technologies—HTML, CSS, and JavaScript—making it lightweight, easy to understand, and suitable for beginners learning how to work with APIs and dynamic content.
